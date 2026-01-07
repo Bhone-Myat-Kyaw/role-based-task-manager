@@ -1,0 +1,54 @@
+import { useEffect, useState } from "react";
+import api from "../api/axios";
+
+type Task = {
+  _id: string;
+  title: string;
+  status: "todo" | "in_progress" | "done";
+};
+
+const Tasks = () => {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        const res = await api.get("/task/me");
+        console.log(res);
+        setTasks(res.tasks);
+      } catch (error) {
+        // console.log(error);
+        setError(error.response.data.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTasks();
+  }, []);
+
+  if (loading) return <p className="p-6">Loading tasks...</p>;
+  if (error) return <p className="p-6 text-red-500">{error}</p>;
+
+  return (
+    <div className="p-6">
+      <h1 className="text-xl font-semibold mb-4">My Tasks</h1>
+
+      <ul className="space-y-2">
+        {tasks.map((task) => (
+          <li
+            key={task._id}
+            className="border p-3 rounded flex justify-between"
+          >
+            <span>{task.title}</span>
+            <span className="text-sm text-gray-600">{task.status}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default Tasks;
